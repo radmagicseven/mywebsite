@@ -1,6 +1,1568 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" class="light">
 <head>
-<title>My portfolio</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Year 12 Feynman Revision Map | Bio, Chem & Maths</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cream: '#FAF9F6',
+                        slateDark: '#0F172A',
+                        cardDark: '#1E293B',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle scrollbar & smooth transitions */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.55);
+        }
+        
+        /* Mind-map connector lines for desktop visual flow */
+        .node-connector {
+            position: relative;
+        }
+        @media (min-width: 768px) {
+            .tree-branch::before {
+                content: '';
+                position: absolute;
+                left: -1.25rem;
+                top: 1.5rem;
+                width: 1.25rem;
+                height: 2px;
+                background-color: currentColor;
+                opacity: 0.25;
+            }
+        }
+        
+        /* Subtle dot grid background for the map canvas feel */
+        .bg-dot-pattern {
+            background-image: radial-gradient(rgba(148, 163, 184, 0.28) 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+        .dark .bg-dot-pattern {
+            background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+    </style>
+</head>
+<body class="bg-cream text-slate-800 dark:bg-slateDark dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col bg-dot-pattern">
+
+    <!-- Top Navigation & Progress Header -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-cream/85 dark:bg-slateDark/85 border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <!-- Brand / Title -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 via-violet-500 to-amber-500 flex items-center justify-center text-white shadow-md">
+                        <i data-lucide="network" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-lg sm:text-xl font-bold tracking-tight">Year 12 Feynman Map</h1>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                AS / Y12 Spec
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">AQA Biology • OCR A Chemistry • Y12 Maths</p>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Search, Export/Import, Theme Toggle -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Search Input -->
+                    <div class="relative hidden md:block w-56 lg:w-64">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            placeholder="Search spec points..." 
+                            class="w-full pl-9 pr-3 py-1.5 text-sm rounded-xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition"
+                        >
+                    </div>
+
+                    <!-- Feynman Guide Button -->
+                    <button 
+                        onclick="toggleGuideModal(true)" 
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition shadow-sm"
+                        title="How to use the Feynman Technique"
+                    >
+                        <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500"></i>
+                        <span class="hidden sm:inline">Method</span>
+                    </button>
+
+                    <!-- Backup / Data Menu -->
+                    <button 
+                        onclick="toggleDataModal(true)" 
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition shadow-sm"
+                        title="Backup or Restore Notes"
+                    >
+                        <i data-lucide="save" class="w-4 h-4 text-slate-500 dark:text-slate-400"></i>
+                        <span class="hidden sm:inline">Backup</span>
+                    </button>
+
+                    <!-- Dark/Light Theme Toggle -->
+                    <button 
+                        id="themeToggle" 
+                        class="p-2 rounded-xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition shadow-sm"
+                        aria-label="Toggle Dark Mode"
+                    >
+                        <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search Bar -->
+            <div class="mt-3 md:hidden relative">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input 
+                    type="text" 
+                    id="searchInputMobile" 
+                    placeholder="Search topics, enzymes, moles, calculus..." 
+                    class="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-white dark:bg-cardDark border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500/50"
+                >
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard & Subject Selector -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Overall Progress Overview Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6" id="progressSummary">
+            <!-- Populated dynamically via JS -->
+        </section>
+
+        <!-- Subject Filter Pills & Status Filter -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 bg-white/80 dark:bg-cardDark/80 backdrop-blur-sm p-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <!-- Subject Tabs -->
+            <div class="flex flex-wrap items-center gap-1.5" id="subjectTabs">
+                <button data-subject="all" class="subject-tab active px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                    All Subjects
+                </button>
+                <button data-subject="bio" class="subject-tab px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    AQA Biology
+                </button>
+                <button data-subject="chem" class="subject-tab px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-violet-950/40">
+                    <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>
+                    OCR A Chemistry
+                </button>
+                <button data-subject="maths" class="subject-tab px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/40">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                    Y12 Maths
+                </button>
+            </div>
+
+            <!-- Confidence / Mastery Filter -->
+            <div class="flex items-center gap-2 px-1">
+                <span class="text-xs font-medium text-slate-400">Filter:</span>
+                <select id="statusFilter" class="text-xs sm:text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border-none px-3 py-1.5 font-medium text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-violet-500 cursor-pointer">
+                    <option value="all">All Nodes</option>
+                    <option value="unstarted">Not Started</option>
+                    <option value="needs-work">🔴 Needs Work</option>
+                    <option value="getting-there">🟡 Getting There</option>
+                    <option value="mastered">🟢 Mastered (Can Teach)</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Interactive Spec Map Container -->
+        <div id="mapContainer" class="space-y-10 pb-12">
+            <!-- Dynamically rendered Subject -> Module -> Subtopic Map -->
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="emptyState" class="hidden text-center py-16 bg-white/60 dark:bg-cardDark/60 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-3 text-slate-400">
+                <i data-lucide="search-x" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-semibold">No specification points match your filter</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Try clearing your search term or switching back to "All Nodes".</p>
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium">
+                Reset Filters
+            </button>
+        </div>
+    </main>
+
+    <!-- Slide-Over Feynman Workspace Drawer -->
+    <div id="feynmanBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden opacity-0 transition-opacity duration-200" onclick="closeDrawer()"></div>
+    
+    <aside id="feynmanDrawer" class="fixed top-0 right-0 h-full w-full sm:w-[540px] lg:w-[620px] bg-white dark:bg-slateDark border-l border-slate-200 dark:border-slate-800 z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col shadow-2xl">
+        <!-- Drawer Header -->
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4 bg-cream/60 dark:bg-cardDark/60">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span id="drawerBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold">Subject</span>
+                    <span id="drawerCode" class="text-xs font-mono text-slate-500 dark:text-slate-400">Spec Code</span>
+                </div>
+                <h2 id="drawerTitle" class="text-xl font-bold leading-snug">Topic Title</h2>
+                <p id="drawerModule" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Module Name</p>
+            </div>
+            <button onclick="closeDrawer()" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-500 transition" aria-label="Close workspace">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Drawer Scrollable Body -->
+        <div class="flex-1 overflow-y-auto p-6 space-y-6">
+            
+            <!-- Step 1: Official Specification Checklist -->
+            <div class="bg-slate-50 dark:bg-cardDark/70 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                        <i data-lucide="list-checks" class="w-4 h-4 text-sky-500"></i>
+                        1. What You Need to Know (Spec Points)
+                    </h3>
+                </div>
+                <ul id="drawerSpecList" class="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+                    <!-- Spec points injected here -->
+                </ul>
+            </div>
+
+            <!-- Step 2: Feynman Prompting Questions -->
+            <div class="rounded-2xl p-4 border border-amber-200/90 dark:border-amber-900/50 bg-amber-50/60 dark:bg-amber-950/20">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1.5 mb-2.5">
+                    <i data-lucide="help-circle" class="w-4 h-4 text-amber-500"></i>
+                    2. Feynman Prompting Questions (Test Your Depth)
+                </h3>
+                <p class="text-xs text-amber-900/80 dark:text-amber-200/70 mb-3">
+                    Try answering these out loud or in your scratchpad below <strong>without looking at your notes</strong>. Avoid textbook jargon—use simple analogies!
+                </p>
+                <div id="drawerPrompts" class="space-y-2.5">
+                    <!-- Prompt questions injected here -->
+                </div>
+            </div>
+
+            <!-- Step 3: Feynman Plain-English Scratchpad -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label for="feynmanNotes" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                        <i data-lucide="pen-tool" class="w-4 h-4 text-violet-500"></i>
+                        3. Your Feynman Explanation Scratchpad
+                    </label>
+                    <span id="saveIndicator" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium opacity-0 transition-opacity flex items-center gap-1">
+                        <i data-lucide="check" class="w-3.5 h-3.5"></i> Saved
+                    </span>
+                </div>
+                <textarea 
+                    id="feynmanNotes" 
+                    rows="7" 
+                    placeholder="Pretend you are teaching this to a 12-year-old. Break it down step-by-step in plain English. Where do you get stuck or hesitate? Those are your knowledge gaps..."
+                    class="w-full rounded-2xl p-4 text-sm leading-relaxed bg-white dark:bg-cardDark border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 transition resize-y"
+                ></textarea>
+                <div class="flex items-center justify-between mt-1.5 text-xs text-slate-400">
+                    <span>Auto-saves to your browser</span>
+                    <button onclick="insertTemplate()" class="text-violet-600 dark:text-violet-400 hover:underline font-medium">
+                        + Insert Feynman Structure Template
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 4: Confidence & Mastery Rating -->
+            <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
+                    <i data-lucide="award" class="w-4 h-4 text-emerald-500"></i>
+                    4. Rate Your Understanding
+                </h3>
+                <div class="grid grid-cols-3 gap-2.5" id="ratingButtons">
+                    <button onclick="setTopicStatus('needs-work')" data-status="needs-work" class="rating-btn p-3 rounded-xl border border-slate-200 dark:border-slate-700 text-left transition hover:border-rose-400">
+                        <div class="text-base mb-0.5">🔴</div>
+                        <div class="text-xs font-bold">Needs Work</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Got stuck explaining</div>
+                    </button>
+                    <button onclick="setTopicStatus('getting-there')" data-status="getting-there" class="rating-btn p-3 rounded-xl border border-slate-200 dark:border-slate-700 text-left transition hover:border-amber-400">
+                        <div class="text-base mb-0.5">🟡</div>
+                        <div class="text-xs font-bold">Getting There</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Know basics, fuzzy bits</div>
+                    </button>
+                    <button onclick="setTopicStatus('mastered')" data-status="mastered" class="rating-btn p-3 rounded-xl border border-slate-200 dark:border-slate-700 text-left transition hover:border-emerald-400">
+                        <div class="text-base mb-0.5">🟢</div>
+                        <div class="text-xs font-bold">Mastered</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Can teach it simply</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Drawer Footer Navigation -->
+        <div class="px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-cream/60 dark:bg-cardDark/60 flex items-center justify-between">
+            <button id="prevTopicBtn" onclick="navigateTopic(-1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Previous
+            </button>
+            <button onclick="closeDrawer()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition">
+                Done
+            </button>
+            <button id="nextTopicBtn" onclick="navigateTopic(1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                Next <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Feynman Method Guide Modal -->
+    <div id="guideModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-cardDark rounded-3xl max-w-lg w-full p-6 border border-slate-200 dark:border-slate-700 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-lg font-bold">How to Use the Feynman Technique</h3>
+                </div>
+                <button onclick="toggleGuideModal(false)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                    <span class="font-bold text-slate-900 dark:text-white">1. Pick a Spec Node:</span> Click any sub-topic on the map to see the exact exam board requirements.
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                    <span class="font-bold text-slate-900 dark:text-white">2. Teach It Simply:</span> Answer the prompting questions in your own words as if explaining to someone in Year 7. If you rely on memorized buzzwords without explaining <em>why</em>, you've found a gap.
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                    <span class="font-bold text-slate-900 dark:text-white">3. Identify Gaps & Refine:</span> Check your textbook/notes only for the parts where you got stuck, then rewrite your explanation more clearly.
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                    <span class="font-bold text-slate-900 dark:text-white">4. Colour-Code Your Map:</span> Mark nodes Red, Amber, or Green to turn the whole Year 12 syllabus into a visual heatmap.
+                </div>
+            </div>
+            <button onclick="toggleGuideModal(false)" class="mt-5 w-full py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm">
+                Got it, let's revise!
+            </button>
+        </div>
+    </div>
+
+    <!-- Backup / Export / Reset Modal -->
+    <div id="dataModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-cardDark rounded-3xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-700 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold">Save & Backup Progress</h3>
+                <button onclick="toggleDataModal(false)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                Your notes and traffic-light ratings are stored automatically in this browser's local storage. Download a backup JSON file if you switch devices.
+            </p>
+            <div class="space-y-2.5">
+                <button onclick="exportData()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm flex items-center justify-center gap-2 transition">
+                    <i data-lucide="download" class="w-4 h-4"></i> Download Backup (.json)
+                </button>
+                <label class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium text-sm flex items-center justify-center gap-2 cursor-pointer transition">
+                    <i data-lucide="upload" class="w-4 h-4"></i> Restore from Backup (.json)
+                    <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+                </label>
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-700">
+                    <button id="resetConfirmBtn" onclick="handleResetClick()" class="w-full py-2 px-4 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-medium text-xs transition">
+                        Reset All Progress & Notes
+                    </button>
+                </div>
+            </div>
+            <div id="dataFeedback" class="mt-3 text-center text-xs font-medium text-emerald-600 dark:text-emerald-400 hidden"></div>
+        </div>
+    </div>
+
+    <!-- Specification Data & Application Logic -->
+    <script>
+        /**
+         * Comprehensive Year 12 Specification Database
+         * Subjects: AQA Biology (7401/7402 Y12), OCR A Chemistry (H032/H432 Modules 1-4), Year 12 Maths (Pure, Stats, Mech)
+         */
+        const SPEC_DATA = [
+            {
+                id: 'bio',
+                name: 'Biology',
+                board: 'AQA (Year 12 / AS)',
+                color: 'emerald',
+                accentHex: '#10b981',
+                modules: [
+                    {
+                        id: 'bio-3.1',
+                        code: '3.1',
+                        title: 'Biological Molecules',
+                        topics: [
+                            {
+                                id: 'bio-3.1.1',
+                                code: '3.1.1 – 3.1.2',
+                                title: 'Monomers, Polymers & Carbohydrates',
+                                specs: [
+                                    'Monomers and polymers; condensation and hydrolysis reactions.',
+                                    'Monosaccharides: glucose (α and β isomers), galactose, fructose.',
+                                    'Disaccharides (maltose, sucrose, lactose) and glycosidic bonds.',
+                                    'Polysaccharides: starch (amylose & amylopectin), glycogen, and cellulose structure-function links.',
+                                    'Biochemical tests: Benedict’s test (reducing & non-reducing sugars) and iodine test.'
+                                ],
+                                prompts: [
+                                    'Explain the difference between a condensation reaction and hydrolysis as if describing Lego bricks.',
+                                    'How does changing just ONE hydroxyl (-OH) group between α-glucose and β-glucose completely change starch into wood/plant cell walls (cellulose)?',
+                                    'Why is glycogen branched like a tree, whereas cellulose forms straight, rigid cables?'
+                                ]
+                            },
+                            {
+                                id: 'bio-3.1.3',
+                                code: '3.1.3',
+                                title: 'Lipids',
+                                specs: [
+                                    'Triglycerides formed by condensation of one glycerol and three fatty acids (ester bonds).',
+                                    'Saturated vs unsaturated fatty acids (double bonds causing kinks).',
+                                    'Phospholipids: hydrophilic head, hydrophobic tails, and bilayer formation.',
+                                    'Emulsion test for lipids (ethanol + water -> cloudy white emulsion).'
+                                ],
+                                prompts: [
+                                    'Why are lipids NOT classed as true polymers, unlike starch or proteins?',
+                                    'Explain how a phospholipid’s "split personality" (water-loving head, water-hating tails) automatically builds cell membranes.',
+                                    'Why do unsaturated fats (oils) stay liquid at room temperature while saturated fats (butter) are solid?'
+                                ]
+                            },
+                            {
+                                id: 'bio-3.1.4',
+                                code: '3.1.4',
+                                title: 'Proteins & Enzymes',
+                                specs: [
+                                    'Amino acid general structure, peptide bonds, dipeptides and polypeptides.',
+                                    'Primary, secondary (α-helix, β-pleated sheet), tertiary (H-bonds, ionic, disulfide bridges), and quaternary structure.',
+                                    'Biuret test for proteins.',
+                                    'Enzyme action: induced-fit model and lowering activation energy.',
+                                    'Factors affecting enzyme rate: temperature, pH, substrate concentration, enzyme concentration, competitive & non-competitive inhibitors.'
+                                ],
+                                prompts: [
+                                    'Why does changing a single amino acid in the primary structure ruin the entire 3D shape of an enzyme?',
+                                    'Compare the "Lock and Key" model with the "Induced Fit" model—how does bending the substrate actually lower activation energy?',
+                                    'Why can adding lots of extra substrate overcome a competitive inhibitor, but do NOTHING against a non-competitive inhibitor?'
+                                ]
+                            },
+                            {
+                                id: 'bio-3.1.5',
+                                code: '3.1.5 – 3.1.8',
+                                title: 'Nucleic Acids, ATP, Water & Inorganic Ions',
+                                specs: [
+                                    'DNA and RNA nucleotide structure (pentose sugar, nitrogenous base, phosphate), phosphodiester bonds.',
+                                    'DNA double helix, antiparallel strands, complementary base pairing (A-T, C-G).',
+                                    'Semi-conservative DNA replication (DNA helicase, DNA polymerase) & Meselson-Stahl evidence.',
+                                    'ATP structure, hydrolysis (ATP hydrolase) and resynthesis (ATP synthase).',
+                                    'Properties of water (metabolite, solvent, high specific heat capacity, latent heat of vaporisation, cohesion) & inorganic ions (H+, Fe2+, Na+, PO4^3-).'
+                                ],
+                                prompts: [
+                                    'Explain why DNA polymerase can only build in the 5’ to 3’ direction, and what "anti-parallel" really means.',
+                                    'Why is ATP called the "immediate energy currency" instead of cells just burning glucose directly every time they need energy?',
+                                    'Pick 3 properties of water and explain how a pond skater or a sweating human would struggle without them.'
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: 'bio-3.2',
+                        code: '3.2',
+                        title: 'Cells',
+                        topics: [
+                            {
+                                id: 'bio-3.2.1',
+                                code: '3.2.1',
+                                title: 'Cell Structure & Microscopy',
+                                specs: [
+                                    'Structure & function of eukaryotic organelles (nucleus, mitochondria, chloroplasts, Golgi, RER, SER, lysosomes, ribosomes).',
+                                    'Prokaryotic cells vs eukaryotic cells (circular DNA, 70S ribosomes, plasmids, murein cell wall) & viruses (acellular).',
+                                    'Optical microscopes vs TEM (Transmission) vs SEM (Scanning): magnification vs resolution.',
+                                    'Cell fractionation and ultracentrifugation (cold, isotonic, buffered solution).'
+                                ],
+                                prompts: [
+                                    'Imagine a cell is a factory making exportable hormones: trace the journey from DNA -> ribosome -> RER -> Golgi -> outside the cell.',
+                                    'Why can an electron microscope see ribosomes while an optical microscope cannot? Explain resolution vs magnification.',
+                                    'During cell fractionation, why must the solution be cold, isotonic, AND buffered? What breaks if you forget each one?'
+                                ]
+                            },
+                            {
+                                id: 'bio-3.2.2',
+                                code: '3.2.2',
+                                title: 'All Cells Arise from Other Cells (Mitosis)',
+                                specs: [
+                                    'The cell cycle: Interphase (G1, S, G2), Nuclear division (mitosis), Cytokinesis.',
+                                    'Stages of mitosis: Prophase, Metaphase, Anaphase, Telophase (PMAT).',
+                                    'Uncontrolled cell division leading to tumours and cancer treatments targeting the cell cycle.',
+                                    'Binary fission in prokaryotic cells and viral replication.'
+                                ],
+                                prompts: [
+                                    'Walk through PMAT visually: how does the cell ensure two genetically identical daughter cells get the exact same chromosome set?',
+                                    'How do chemotherapy drugs stop cancer cells dividing, and why do they unfortunately cause hair loss as a side effect?'
+                                ]
+                            },
+                            {
+                                id: 'bio-3.2.3',
+                                code: '3.2.3',
+                                title: 'Transport Across Cell Membranes',
+                                specs: [
+                                    'Fluid-mosaic model of membrane structure (phospholipids, extrinsic/intrinsic proteins, cholesterol, glycoproteins/glycolipids).',
+                                    'Simple diffusion, facilitated diffusion (channel & carrier proteins), osmosis (water potential Ψ).',
+                                    'Active transport using ATP and carrier proteins.',
+                                    'Co-transport of glucose/amino acids with sodium ions in the mammalian ileum.'
+                                ],
+                                prompts: [
+                                    'Why is the cell membrane called "fluid-mosaic"? What job does cholesterol do when it gets too hot or too cold?',
+                                    'Explain co-transport of glucose in the small intestine like a revolving door powered by a sodium-potassium pump.'
+                                ]
+                            },
+                            {
+                                id: 'bio-3.2.4',
+                                code: '3.2.4',
+                                title: 'Cell Recognition & The Immune System',
+                                specs: [
+                                    'Antigens and self vs non-self recognition.',
+                                    'Phagocytosis (engulfing, phagosome, lysosome fusion, antigen presentation).',
+                                    'Cellular response (T-lymphocytes: helper T cells, cytotoxic T cells).',
+                                    'Humoral response (B-lymphocytes, clonal selection, plasma cells, antibodies, memory cells).',
+                                    'Active vs passive immunity, vaccines, herd immunity, monoclonal antibodies & ELISA test, HIV structure and replication.'
+                                ],
+                                prompts: [
+                                    'Tell the story of an immune response from the moment a bacterium enters a cut to the production of antibodies.',
+                                    'What is the difference between active and passive immunity—and why does a booster vaccine produce a much faster, bigger response?',
+                                    'How does HIV destroy the immune system even though it doesn’t directly kill the patient itself?'
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: 'bio-3.3',
+                        code: '3.3',
+                        title: 'Organisms Exchange Substances',
+                        topics: [
+                            {
+                                id: 'bio-3.3.1',
+                                code: '3.3.1 – 3.3.2',
+                                title: 'Surface Area to Volume Ratio & Gas Exchange',
+                                specs: [
+                                    'Relationship between organism size, SA:V ratio, and metabolic rate.',
+                                    'Gas exchange in single-celled organisms, insects (tracheal system, spiracles), fish (gills & counter-current flow), and dicotyledonous plants (stomata, guard cells).',
+                                    'Human gas exchange system, ventilation mechanism (diaphragm, intercostal muscles), and adaptations of alveoli.'
+                                ],
+                                prompts: [
+                                    'Why can an amoeba survive without lungs, whereas a mouse needs a super-fast heart and lungs?',
+                                    'Explain counter-current flow in fish gills: why is blood flowing in the opposite direction to water so much better than flowing in the same direction?',
+                                    'How do insects and plants both solve the exact same problem: getting gas in without drying out?'
+                                ]
+                            },
+                            {
+                                id: 'bio-3.3.3',
+                                code: '3.3.3',
+                                title: 'Digestion & Absorption',
+                                specs: [
+                                    'Digestion of carbohydrates (amylases & membrane-bound disaccharidases), lipids (lipase, bile salts, micelles), and proteins (endopeptidases, exopeptidases, dipeptidases).',
+                                    'Absorption of amino acids, monosaccharides, and triglycerides (chylomicrons via lacteals).'
+                                ],
+                                prompts: [
+                                    'Why do we need endopeptidases BEFORE exopeptidases can work effectively on a protein?',
+                                    'Explain the role of bile salts and micelles in lipid digestion without saying they "digest" fat.'
+                                ]
+                            },
+                            {
+                                id: 'bio-3.3.4',
+                                code: '3.3.4',
+                                title: 'Mass Transport in Animals & Plants',
+                                specs: [
+                                    'Haemoglobin quaternary structure, oxygen dissociation curves, Bohr effect, and adaptations of different organisms’ haemoglobins.',
+                                    'Cardiac cycle (atrial systole, ventricular systole, diastole), heart structure, and blood vessels (arteries, arterioles, veins, capillaries).',
+                                    'Tissue fluid formation (hydrostatic pressure vs water potential) and lymph.',
+                                    'Xylem (cohesion-tension theory) and phloem (mass flow hypothesis & ringing/tracer experiments).'
+                                ],
+                                prompts: [
+                                    'Explain the Bohr shift: why does haemoglobin automatically drop off MORE oxygen near hard-working muscles?',
+                                    'How is tissue fluid squeezed out at the arterial end of a capillary, and how does most of it get back in at the venous end?',
+                                    'Explain how water reaches the top of a 100-metre redwood tree without a mechanical pump (cohesion-tension).'
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: 'bio-3.4',
+                        code: '3.4',
+                        title: 'Genetic Information, Variation & Relationships',
+                        topics: [
+                            {
+                                id: 'bio-3.4.1',
+                                code: '3.4.1 – 3.4.2',
+                                title: 'DNA, Genes, Chromosomes & Protein Synthesis',
+                                specs: [
+                                    'Prokaryotic vs eukaryotic DNA (linear, histones, introns vs exons, alleles, loci).',
+                                    'Genetic code properties: degenerate, universal, non-overlapping.',
+                                    'Transcription (RNA polymerase, pre-mRNA splicing in eukaryotes) and Translation (ribosomes, tRNA anticodons, peptide bond formation).'
+                                ],
+                                prompts: [
+                                    'Explain what "degenerate" and "non-overlapping" mean for the genetic code, and why degenerate code protects against some mutations.',
+                                    'Compare transcription and translation: where does each happen, what molecules are involved, and what is the final product?'
+                                ]
+                            },
+                            {
+                                id: 'bio-3.4.3',
+                                code: '3.4.3 – 3.4.4',
+                                title: 'Genetic Diversity, Meiosis & Adaptation',
+                                specs: [
+                                    'Gene mutations (substitution, deletion, frameshift) and chromosome non-disjunction.',
+                                    'Meiosis: independent segregation of homologous chromosomes and crossing over.',
+                                    'Natural selection: directional vs stabilising selection (e.g., antibiotic resistance, human birth weights).'
+                                ],
+                                prompts: [
+                                    'Why is a base deletion mutation usually way more catastrophic than a base substitution mutation?',
+                                    'How does meiosis create virtually infinite genetic variation from just two parents?',
+                                    'Contrast directional selection and stabilising selection with a real-world example of each.'
+                                ]
+                            },
+                            {
+                                id: 'bio-3.4.5',
+                                code: '3.4.5 – 3.4.7',
+                                title: 'Species, Taxonomy & Biodiversity',
+                                specs: [
+                                    'Species concept, courtship behaviour, and phylogenetic classification (Domain, Kingdom, Phylum, Class, Order, Family, Genus, Species).',
+                                    'Genetic comparisons (DNA base sequences, mRNA, amino acid sequences) & immunological comparisons.',
+                                    'Index of diversity formula d = N(N-1) / Σn(n-1) and impact of farming practices on biodiversity.',
+                                    'Investigating variation: random sampling, mean, and standard deviation.'
+                                ],
+                                prompts: [
+                                    'Why is courtship behaviour essential for species survival, and how can scientists use it to tell closely related species apart?',
+                                    'Why is an Index of Diversity much more useful to an ecologist than simply counting the number of species (species richness)?'
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'chem',
+                name: 'Chemistry',
+                board: 'OCR A (Modules 1–4 / AS)',
+                color: 'violet',
+                accentHex: '#8b5cf6',
+                modules: [
+                    {
+                        id: 'chem-m1',
+                        code: 'Module 1',
+                        title: 'Development of Practical Skills',
+                        topics: [
+                            {
+                                id: 'chem-1.1',
+                                code: '1.1 – 1.2',
+                                title: 'Practical Techniques, Uncertainty & Titration',
+                                specs: [
+                                    'Preparation of a standard solution and acid-base titrations (concordant titres within 0.10 cm³).',
+                                    'Percentage uncertainty calculations: (uncertainty / measurement) × 100 (×2 for burette readings).',
+                                    'Quickfit apparatus setup: distillation vs heating under reflux, separating funnel, drying agents.'
+                                ],
+                                prompts: [
+                                    'Why do you multiply burette uncertainty by 2 when calculating percentage uncertainty, and how could you reduce it?',
+                                    'Explain the difference between heating under reflux and distillation—when would you use each in organic chemistry?'
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: 'chem-m2',
+                        code: 'Module 2',
+                        title: 'Foundations in Chemistry',
+                        topics: [
+                            {
+                                id: 'chem-2.1.1',
+                                code: '2.1.1 – 2.1.3',
+                                title: 'Atoms, Isotopes & Amount of Substance (Moles)',
+                                specs: [
+                                    'Atomic structure, isotopes, relative atomic mass (Ar) from mass spectra.',
+                                    'The mole, Avogadro constant, molar mass, empirical and molecular formulae.',
+                                    'Reacting masses, gas volumes (24.0 dm³ at RTP), ideal gas equation (pV = nRT), solution concentrations.',
+                                    'Percentage yield and atom economy.'
+                                ],
+                                prompts: [
+                                    'In pV = nRT, what are the exact SI units for Pressure, Volume, and Temperature—and what is the #1 unit trap students fall into?',
+                                    'Why can a reaction have a 100% percentage yield yet a terrible atom economy?'
+                                ]
+                            },
+                            {
+                                id: 'chem-2.1.4',
+                                code: '2.1.4 – 2.1.5',
+                                title: 'Acids & Redox',
+                                specs: [
+                                    'Strong vs weak acids, bases, alkalis, neutralisation ionic equations.',
+                                    'Oxidation numbers (rules for H, O, F, peroxides, metal hydrides).',
+                                    'Redox reactions in terms of electron transfer and oxidation number changes.'
+                                ],
+                                prompts: [
+                                    'Explain the difference between a STRONG acid and a CONCENTRATED acid so anyone could understand.',
+                                    'How do you spot a disproportionation reaction just by looking at oxidation numbers?'
+                                ]
+                            },
+                            {
+                                id: 'chem-2.2',
+                                code: '2.2.1 – 2.2.2',
+                                title: 'Electrons, Bonding, Shapes & Intermolecular Forces',
+                                specs: [
+                                    'Electron configurations (s, p, d sub-shells, orbital filling, Cr and Cu exceptions).',
+                                    'Ionic bonding, covalent bonding, dative (coordinate) covalent bonding, metallic bonding.',
+                                    'Electron pair repulsion theory (VSEPR): linear, trigonal planar, tetrahedral, pyramidal, non-linear, octahedral (bond angles & lone pair repulsion).',
+                                    'Electronegativity, bond polarity, London dispersion forces, permanent dipole-dipole, and hydrogen bonding (anomalous properties of water).'
+                                ],
+                                prompts: [
+                                    'Why is the bond angle in water (H2O) 104.5° instead of 109.5° like methane (CH4)?',
+                                    'Explain why ice floats on liquid water using hydrogen bonding.',
+                                    'Why can a molecule contain polar bonds (like CCl4 or CO2) yet be completely non-polar overall?'
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: 'chem-m3',
+                        code: 'Module 3',
+                        title: 'Periodic Table and Energy',
+                        topics: [
+                            {
+                                id: 'chem-3.1.1',
+                                code: '3.1.1',
+                                title: 'Periodicity & Ionisation Energies',
+                                specs: [
+                                    'Periodic trends across Period 2 and Period 3: atomic radius, first ionisation energy, melting points (giant metallic, giant covalent, simple molecular).',
+                                    'Successive ionisation energies as evidence for electron shells.',
+                                    'Dips in first ionisation energy across a period (e.g. Be to B, N to O).'
+                                ],
+                                prompts: [
+                                    'Across Period 3, you add more protons AND more electrons—so why does the atom actually get SMALLER?',
+                                    'Explain the two "dips" in first ionisation energy across Period 2 (Beryllium -> Boron, and Nitrogen -> Oxygen).',
+                                    'Why does Silicon have a massive melting point while Phosphorus (P4) and Sulfur (S8) have low melting points?'
+                                ]
+                            },
+                            {
+                                id: 'chem-3.1.2',
+                                code: '3.1.2 – 3.1.4',
+                                title: 'Group 2, The Halogens & Qualitative Analysis',
+                                specs: [
+                                    'Group 2 redox reactions with O2, H2O, dilute acids; reactivity trend down the group.',
+                                    'Group 2 oxides and hydroxides (solubility & pH trend, uses in agriculture and medicine).',
+                                    'Group 7 (Halogens): boiling point trend, reactivity & oxidising power down the group, halide displacement reactions.',
+                                    'Disproportionation of chlorine with water and cold dilute NaOH.',
+                                    'Qualitative analysis tests for carbonate (CO3^2-), sulfate (SO4^2-), halide (Cl-, Br-, I- with AgNO3 & NH3), and ammonium (NH4+) ions.'
+                                ],
+                                prompts: [
+                                    'Why does reactivity INCREASE down Group 2 (metals) but DECREASE down Group 7 (non-metals)?',
+                                    'When testing for unknown anions, why MUST you test for carbonate first, sulfate second, and halides last?'
+                                ]
+                            },
+                            {
+                                id: 'chem-3.2',
+                                code: '3.2.1 – 3.2.3',
+                                title: 'Enthalpy Changes, Rates & Equilibrium',
+                                specs: [
+                                    'Exothermic vs endothermic profiles; ΔH°f, ΔH°c, ΔH°neut definitions.',
+                                    'Calorimetry (q = mcΔT) and average bond enthalpies.',
+                                    'Hess’s Law cycles (from formation and combustion data).',
+                                    'Collision theory, Boltzmann distribution curves (temperature & catalysts), homogeneous vs heterogeneous catalysts.',
+                                    'Dynamic equilibrium, Le Chatelier’s Principle, and equilibrium constant Kc.'
+                                ],
+                                prompts: [
+                                    'Using a Boltzmann distribution graph, explain why raising temperature by just 10°C dramatically speeds up a reaction.',
+                                    'In Hess’s Law, why do the arrows point UP when using enthalpy of formation data, but DOWN when using enthalpy of combustion data?',
+                                    'What happens to the value of Kc if you add a catalyst? What if you change the temperature?'
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: 'chem-m4',
+                        code: 'Module 4',
+                        title: 'Core Organic Chemistry',
+                        topics: [
+                            {
+                                id: 'chem-4.1.1',
+                                code: '4.1.1 – 4.1.3',
+                                title: 'Basic Concepts, Alkanes & Alkenes',
+                                specs: [
+                                    'Nomenclature (IUPAC), homologous series, functional groups, structural isomerism (chain, position, functional group) and stereoisomerism (E/Z and cis-trans).',
+                                    'Alkanes: fractional distillation, cracking, combustion, and free-radical substitution mechanism (initiation, propagation, termination).',
+                                    'Alkenes: σ and π bonds, electrophilic addition mechanism (with HBr, Br2, H2SO4), Markownikoff’s rule (carbocation stability), addition polymerisation.'
+                                ],
+                                prompts: [
+                                    'Why are alkenes so much more reactive than alkanes? Explain σ (sigma) vs π (pi) bonds visually.',
+                                    'Explain Markownikoff’s rule: when HBr adds to propene, why does the major product form via a secondary carbocation?',
+                                    'Why does free-radical substitution of methane produce a messy mixture of products instead of pure chloromethane?'
+                                ]
+                            },
+                            {
+                                id: 'chem-4.2.1',
+                                code: '4.2.1 – 4.2.3',
+                                title: 'Alcohols, Haloalkanes & Organic Synthesis',
+                                specs: [
+                                    'Alcohols: classification (1°, 2°, 3°), oxidation with acidified K2Cr2O7 (distillation for aldehyde vs reflux for carboxylic acid), dehydration to alkenes, esterification.',
+                                    'Haloalkanes: nucleophilic substitution mechanism (OH- hydrolysis), bond enthalpy vs bond polarity rate trends, CFCs and ozone depletion.',
+                                    'Two-step organic synthesis pathways.'
+                                ],
+                                prompts: [
+                                    'How do you control whether a primary alcohol oxidises into an aldehyde OR all the way into a carboxylic acid?',
+                                    'C–F bonds are way more polar than C–I bonds, yet iodoalkanes hydrolyse much faster than fluoroalkanes. Why?'
+                                ]
+                            },
+                            {
+                                id: 'chem-4.2.4',
+                                code: '4.2.4',
+                                title: 'Analytical Techniques (IR & Mass Spectrometry)',
+                                specs: [
+                                    'Infrared (IR) spectroscopy: bond vibration absorption, identifying O–H (alcohol vs acid), C=O, C–H peaks, greenhouse gases.',
+                                    'Mass spectrometry: molecular ion peak (M+), M+1 peak, and fragmentation patterns.'
+                                ],
+                                prompts: [
+                                    'How can you tell an alcohol O–H peak apart from a carboxylic acid O–H peak on an IR spectrum?',
+                                    'Propanal and propanone have the exact same molecular formula (C3H6O) and identical M+ peak. How does mass spec fragmentation tell them apart?'
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'maths',
+                name: 'Mathematics',
+                board: 'Pure, Statistics & Mechanics (Year 12)',
+                color: 'amber',
+                accentHex: '#f59e0b',
+                modules: [
+                    {
+                        id: 'maths-pure1',
+                        code: 'Pure Y1 (Part A)',
+                        title: 'Proof, Algebra & Coordinate Geometry',
+                        topics: [
+                            {
+                                id: 'maths-p1',
+                                code: 'Pure 1–2',
+                                title: 'Proof, Indices, Surds & Quadratics',
+                                specs: [
+                                    'Proof by deduction, proof by exhaustion, and disproof by counter-example.',
+                                    'Laws of indices (fractional & negative) and rationalising surd denominators.',
+                                    'Completing the square, discriminant (b² - 4ac) for root counts, quadratic inequalities, and hidden quadratics.'
+                                ],
+                                prompts: [
+                                    'What is the difference between proving something for a few numbers and a rigorous algebraic proof by deduction?',
+                                    'How does completing the square instantly tell you the turning point of a parabola without using calculus?',
+                                    'Explain geometrically what b² - 4ac > 0, = 0, and < 0 look like on a graph.'
+                                ]
+                            },
+                            {
+                                id: 'maths-p2',
+                                code: 'Pure 3–5',
+                                title: 'Polynomials, Graphs & Coordinate Geometry',
+                                specs: [
+                                    'Algebraic division, Factor Theorem, sketching cubics, quartics, and reciprocals.',
+                                    'Graph transformations: f(x + a), f(x) + a, af(x), f(ax), and reflections.',
+                                    'Straight lines (y - y1 = m(x - x1), perpendicular gradients m1·m2 = -1).',
+                                    'Circles: (x - a)² + (y - b)² = r², tangent & chord properties (angle in a semicircle = 90°).'
+                                ],
+                                prompts: [
+                                    'Why does f(x + 3) shift a graph LEFT instead of right, whereas f(x) + 3 shifts it UP?',
+                                    'Given three points on a circle, how do perpendicular bisectors of two chords guarantee you find the exact centre?'
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: 'maths-pure2',
+                        code: 'Pure Y1 (Part B)',
+                        title: 'Binomial, Trig, Logs, Calculus & Vectors',
+                        topics: [
+                            {
+                                id: 'maths-p3',
+                                code: 'Pure 6–7',
+                                title: 'Binomial Expansion & Trigonometry',
+                                specs: [
+                                    'Binomial expansion of (a + bx)^n for positive integer n using nCr and Pascal’s triangle.',
+                                    'Sine rule (including ambiguous case), Cosine rule, area of triangle ½ab sinC.',
+                                    'Trig graphs, CAST diagram / symmetry, identities: tanθ ≡ sinθ/cosθ and sin²θ + cos²θ ≡ 1.'
+                                ],
+                                prompts: [
+                                    'When using the Sine Rule to find an angle, why can there sometimes be TWO valid triangles (the ambiguous case)?',
+                                    'Walk through solving sin(2x + 30°) = 0.5 for 0° ≤ x ≤ 360°—why must you adjust the interval BEFORE dividing by 2?'
+                                ]
+                            },
+                            {
+                                id: 'maths-p4',
+                                code: 'Pure 8–9',
+                                title: 'Exponentials, Logarithms & Differentiation',
+                                specs: [
+                                    'Graphs of a^x and e^x; special gradient property of e^x.',
+                                    'Laws of logarithms, solving a^x = b, and reducing non-linear data (y = ax^n and y = ab^x) to straight lines.',
+                                    'Differentiation from first principles, differentiating x^n, tangents, normals, increasing/decreasing functions, stationary points & second derivative test.'
+                                ],
+                                prompts: [
+                                    'In plain English, what question is log₂(32) actually asking?',
+                                    'Explain differentiation from first principles: why do we shrink h towards 0 instead of just setting h = 0 from the start?',
+                                    'If d²y/dx² = 0 at a stationary point, why can’t you immediately conclude it’s a point of inflection without testing gradients either side?'
+                                ]
+                            },
+                            {
+                                id: 'maths-p5',
+                                code: 'Pure 10–11',
+                                title: 'Integration & 2D Vectors',
+                                specs: [
+                                    'Indefinite integration (finding + c) and definite integration for area under a curve (handling negative areas below x-axis).',
+                                    '2D Vectors: i, j notation, magnitude, unit vectors, position vectors, parallel vectors, geometric proofs.'
+                                ],
+                                prompts: [
+                                    'If a curve crosses the x-axis between x = 1 and x = 4, what happens if you integrate straight from 1 to 4 in one go to find total shaded area?',
+                                    'How do you prove using vectors that three points A, B, and C lie on a straight line (collinear)?'
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        id: 'maths-applied',
+                        code: 'Stats & Mech Y1',
+                        title: 'Statistics & Mechanics Year 1',
+                        topics: [
+                            {
+                                id: 'maths-s1',
+                                code: 'Stats 1–3',
+                                title: 'Sampling, Data Presentation & Probability',
+                                specs: [
+                                    'Sampling methods: simple random, systematic, stratified, quota, opportunity (advantages & bias).',
+                                    'Measures of location & spread: mean, median, quartiles, linear interpolation, variance & standard deviation, outliers & box plots.',
+                                    'Venn diagrams, mutually exclusive events P(A ∪ B) = P(A) + P(B), independent events P(A ∩ B) = P(A)P(B).'
+                                ],
+                                prompts: [
+                                    'Explain the difference between "mutually exclusive" and "independent" events—can two events with non-zero probabilities ever be BOTH?',
+                                    'Why is the median and IQR preferred over the mean and standard deviation when data has extreme outliers?'
+                                ]
+                            },
+                            {
+                                id: 'maths-s2',
+                                code: 'Stats 4–5',
+                                title: 'Binomial Distribution & Hypothesis Testing',
+                                specs: [
+                                    'Binomial distribution X ~ B(n, p): conditions (fixed trials, independent, two outcomes, constant p).',
+                                    'Hypothesis testing: H0 and H1, significance level (α), one-tailed vs two-tailed tests, critical regions, and contextual conclusions.'
+                                ],
+                                prompts: [
+                                    'Why do you halve the significance level (e.g. 5% -> 2.5% in each tail) when running a two-tailed hypothesis test?',
+                                    'If P(X ≤ 2) = 0.032 and your significance level is 5%, do you accept or reject H0—and how must you phrase your final sentence?'
+                                ]
+                            },
+                            {
+                                id: 'maths-m1',
+                                code: 'Mech 1–3',
+                                title: 'Kinematics (SUVAT & Calculus) & Newton’s Laws',
+                                specs: [
+                                    'Modelling assumptions (particle, light inextensible string, smooth pulley, uniform rod).',
+                                    'Displacement-time and velocity-time graphs; constant acceleration SUVAT equations (including vertical motion under gravity).',
+                                    'Variable acceleration using differentiation and integration (s <-> v <-> a).',
+                                    'Newton’s 1st, 2nd (F = ma), and 3rd laws; connected particles (lifts, cars & trailers, pulleys).'
+                                ],
+                                prompts: [
+                                    'What does "light, inextensible string over a smooth pulley" actually let us assume in our equations for tension and acceleration?',
+                                    'When CAN you use SUVAT equations, and when MUST you switch to differentiation/integration instead?'
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // State Management
+        const STORAGE_KEY = 'y12_feynman_revision_state_v1';
+        let appState = {
+            notes: {},      // topicId -> string
+            status: {},     // topicId -> 'needs-work' | 'getting-there' | 'mastered'
+            activeSubject: 'all',
+            statusFilter: 'all',
+            searchQuery: '',
+            currentTopicId: null,
+            darkMode: false
+        };
+
+        // Flatten topics list for easy previous/next navigation
+        const ALL_TOPICS = [];
+        SPEC_DATA.forEach(subj => {
+            subj.modules.forEach(mod => {
+                mod.topics.forEach(topic => {
+                    ALL_TOPICS.push({
+                        ...topic,
+                        subjectId: subj.id,
+                        subjectName: subj.name,
+                        subjectBoard: subj.board,
+                        subjectColor: subj.color,
+                        moduleCode: mod.code,
+                        moduleTitle: mod.title
+                    });
+                });
+            });
+        });
+
+        // Load Saved State
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appState.notes = parsed.notes || {};
+                    appState.status = parsed.status || {};
+                    if (typeof parsed.darkMode === 'boolean') {
+                        appState.darkMode = parsed.darkMode;
+                    }
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    appState.darkMode = true;
+                }
+            } catch (e) {
+                console.error('Could not load saved state:', e);
+            }
+            applyTheme();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    notes: appState.notes,
+                    status: appState.status,
+                    darkMode: appState.darkMode
+                }));
+            } catch (e) {
+                console.error('Could not save state:', e);
+            }
+        }
+
+        // Theme Handling
+        function applyTheme() {
+            const html = document.documentElement;
+            if (appState.darkMode) {
+                html.classList.add('dark');
+            } else {
+                html.classList.remove('dark');
+            }
+        }
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            appState.darkMode = !appState.darkMode;
+            applyTheme();
+            saveState();
+        });
+
+        // Color Helpers per Subject
+        function getSubjectStyles(color) {
+            const map = {
+                emerald: {
+                    bgLight: 'bg-emerald-50/90 dark:bg-emerald-950/30',
+                    border: 'border-emerald-200 dark:border-emerald-800/70',
+                    badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300',
+                    dot: 'bg-emerald-500',
+                    bar: 'bg-emerald-500',
+                    text: 'text-emerald-700 dark:text-emerald-300',
+                    ring: 'hover:ring-emerald-400/50'
+                },
+                violet: {
+                    bgLight: 'bg-violet-50/90 dark:bg-violet-950/30',
+                    border: 'border-violet-200 dark:border-violet-800/70',
+                    badge: 'bg-violet-100 text-violet-800 dark:bg-violet-900/60 dark:text-violet-300',
+                    dot: 'bg-violet-500',
+                    bar: 'bg-violet-500',
+                    text: 'text-violet-700 dark:text-violet-300',
+                    ring: 'hover:ring-violet-400/50'
+                },
+                amber: {
+                    bgLight: 'bg-amber-50/90 dark:bg-amber-950/30',
+                    border: 'border-amber-200 dark:border-amber-800/70',
+                    badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300',
+                    dot: 'bg-amber-500',
+                    bar: 'bg-amber-500',
+                    text: 'text-amber-700 dark:text-amber-300',
+                    ring: 'hover:ring-amber-400/50'
+                }
+            };
+            return map[color] || map.emerald;
+        }
+
+        function getStatusIndicator(status) {
+            switch (status) {
+                case 'mastered':
+                    return { emoji: '🟢', label: 'Mastered', badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700' };
+                case 'getting-there':
+                    return { emoji: '🟡', label: 'Getting There', badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 border-amber-300 dark:border-amber-700' };
+                case 'needs-work':
+                    return { emoji: '🔴', label: 'Needs Work', badgeClass: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300 border-rose-300 dark:border-rose-700' };
+                default:
+                    return { emoji: '⚪', label: 'Not Practised', badgeClass: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border-slate-200 dark:border-slate-700' };
+            }
+        }
+
+        // Render Progress Summary Cards
+        function renderProgressSummary() {
+            const container = document.getElementById('progressSummary');
+            container.innerHTML = SPEC_DATA.map(subj => {
+                const styles = getSubjectStyles(subj.color);
+                const topics = subj.modules.flatMap(m => m.topics);
+                const total = topics.length;
+                const mastered = topics.filter(t => appState.status[t.id] === 'mastered').length;
+                const inProgress = topics.filter(t => appState.status[t.id] === 'getting-there' || appState.status[t.id] === 'needs-work').length;
+                const pct = Math.round((mastered / total) * 100);
+
+                return `
+                    <div onclick="selectSubjectTab('${subj.id}')" class="cursor-pointer bg-white/90 dark:bg-cardDark/90 backdrop-blur-xs rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition group">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full ${styles.dot}"></span>
+                                <h2 class="font-bold text-sm sm:text-base group-hover:underline">${subj.name}</h2>
+                            </div>
+                            <span class="text-xs font-mono font-semibold ${styles.text}">${mastered}/${total} Mastered</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">${subj.board}</p>
+                        <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                            <div class="h-full ${styles.bar} transition-all duration-500 rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="flex items-center justify-between mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                            <span>${pct}% complete</span>
+                            <span>${inProgress} in progress</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Main Visual Specification Map
+        function renderMap() {
+            const container = document.getElementById('mapContainer');
+            const emptyState = document.getElementById('emptyState');
+            const query = appState.searchQuery.trim().toLowerCase();
+            let totalVisibleTopics = 0;
+
+            const html = SPEC_DATA.filter(subj => appState.activeSubject === 'all' || subj.id === appState.activeSubject)
+                .map(subj => {
+                    const styles = getSubjectStyles(subj.color);
+                    
+                    // Filter modules and topics
+                    const filteredModules = subj.modules.map(mod => {
+                        const matchingTopics = mod.topics.filter(topic => {
+                            const status = appState.status[topic.id] || 'unstarted';
+                            const statusMatch = appState.statusFilter === 'all' || status === appState.statusFilter;
+                            if (!statusMatch) return false;
+
+                            if (!query) return true;
+                            const haystack = [
+                                topic.title,
+                                topic.code,
+                                mod.title,
+                                subj.name,
+                                ...topic.specs,
+                                ...topic.prompts
+                            ].join(' ').toLowerCase();
+                            return haystack.includes(query);
+                        });
+                        return { ...mod, topics: matchingTopics };
+                    }).filter(mod => mod.topics.length > 0);
+
+                    if (filteredModules.length === 0) return '';
+
+                    filteredModules.forEach(m => totalVisibleTopics += m.topics.length);
+
+                    return `
+                        <section class="relative">
+                            <!-- Subject Root Node Banner -->
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b-2 ${styles.border}">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-2xl ${styles.badge} flex items-center justify-center font-bold text-base shadow-xs">
+                                        ${subj.name[0]}
+                                    </div>
+                                    <div>
+                                        <h2 class="text-xl font-extrabold tracking-tight">${subj.name}</h2>
+                                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">${subj.board}</p>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold ${styles.badge}">
+                                    ${filteredModules.reduce((acc, m) => acc + m.topics.length, 0)} Spec Nodes
+                                </span>
+                            </div>
+
+                            <!-- Modules Tree -->
+                            <div class="space-y-8 pl-0 md:pl-5 md:border-l-2 ${styles.border}">
+                                ${filteredModules.map(mod => `
+                                    <div class="relative tree-branch ${styles.text}">
+                                        <!-- Module Node Header -->
+                                        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-white dark:bg-cardDark border ${styles.border} shadow-xs mb-4 text-slate-800 dark:text-slate-100">
+                                            <span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold ${styles.badge}">${mod.code}</span>
+                                            <h3 class="font-bold text-sm sm:text-base">${mod.title}</h3>
+                                        </div>
+
+                                        <!-- Spec Topic Cards Grid -->
+                                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-slate-800 dark:text-slate-100">
+                                            ${mod.topics.map(topic => {
+                                                const st = appState.status[topic.id] || 'unstarted';
+                                                const stInfo = getStatusIndicator(st);
+                                                const hasNote = !!(appState.notes[topic.id] && appState.notes[topic.id].trim().length > 0);
+
+                                                return `
+                                                    <div 
+                                                        onclick="openDrawer('${topic.id}')"
+                                                        class="group cursor-pointer bg-white dark:bg-cardDark rounded-2xl p-4 border border-slate-200/90 dark:border-slate-800 shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between ring-2 ring-transparent ${styles.ring}"
+                                                    >
+                                                        <div>
+                                                            <!-- Top Meta Row -->
+                                                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                                                <span class="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+                                                                    ${topic.code}
+                                                                </span>
+                                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${stInfo.badgeClass}">
+                                                                    <span>${stInfo.emoji}</span>
+                                                                    <span>${stInfo.label}</span>
+                                                                </span>
+                                                            </div>
+
+                                                            <!-- Topic Title -->
+                                                            <h4 class="font-bold text-base leading-snug mb-2 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
+                                                                ${topic.title}
+                                                            </h4>
+
+                                                            <!-- Preview of First 2 Spec Points -->
+                                                            <ul class="space-y-1 text-xs text-slate-600 dark:text-slate-400 mb-4">
+                                                                ${topic.specs.slice(0, 2).map(s => `
+                                                                    <li class="flex items-start gap-1.5 line-clamp-2">
+                                                                        <span class="mt-1 w-1.5 h-1.5 rounded-full ${styles.dot} shrink-0"></span>
+                                                                        <span>${s}</span>
+                                                                    </li>
+                                                                `).join('')}
+                                                                ${topic.specs.length > 2 ? `<li class="text-[11px] font-medium text-slate-400 pl-3">+ ${topic.specs.length - 2} more spec points...</li>` : ''}
+                                                            </ul>
+                                                        </div>
+
+                                                        <!-- Footer Action Bar -->
+                                                        <div class="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                                                            <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+                                                                <span class="inline-flex items-center gap-1" title="Prompting Questions">
+                                                                    <i data-lucide="help-circle" class="w-3.5 h-3.5 text-amber-500"></i>
+                                                                    ${topic.prompts.length} prompts
+                                                                </span>
+                                                                ${hasNote ? `
+                                                                    <span class="inline-flex items-center gap-1 text-violet-600 dark:text-violet-400 font-medium" title="You have written Feynman notes">
+                                                                        <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Notes
+                                                                    </span>
+                                                                ` : ''}
+                                                            </div>
+                                                            <span class="font-semibold text-slate-700 dark:text-slate-300 group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
+                                                                Practise <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                `;
+                                            }).join('')}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </section>
+                    `;
+                }).join('');
+
+            container.innerHTML = html;
+            if (totalVisibleTopics === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // Subject Tab Switching
+        function selectSubjectTab(subjectId) {
+            appState.activeSubject = subjectId;
+            document.querySelectorAll('.subject-tab').forEach(btn => {
+                const isSelected = btn.dataset.subject === subjectId;
+                if (isSelected) {
+                    btn.className = 'subject-tab active px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm';
+                } else {
+                    btn.className = 'subject-tab px-3.5 py-2 rounded-xl text-sm font-medium transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+                }
+            });
+            renderMap();
+        }
+
+        document.querySelectorAll('.subject-tab').forEach(btn => {
+            btn.addEventListener('click', () => selectSubjectTab(btn.dataset.subject));
+        });
+
+        // Search & Filter Event Listeners
+        function handleSearch(val) {
+            appState.searchQuery = val;
+            document.getElementById('searchInput').value = val;
+            document.getElementById('searchInputMobile').value = val;
+            renderMap();
+        }
+
+        document.getElementById('searchInput').addEventListener('input', e => handleSearch(e.target.value));
+        document.getElementById('searchInputMobile').addEventListener('input', e => handleSearch(e.target.value));
+
+        document.getElementById('statusFilter').addEventListener('change', e => {
+            appState.statusFilter = e.target.value;
+            renderMap();
+        });
+
+        function resetFilters() {
+            appState.activeSubject = 'all';
+            appState.statusFilter = 'all';
+            appState.searchQuery = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchInputMobile').value = '';
+            document.getElementById('statusFilter').value = 'all';
+            selectSubjectTab('all');
+        }
+
+        // Slide-Over Feynman Workspace Drawer Functions
+        function openDrawer(topicId) {
+            const topic = ALL_TOPICS.find(t => t.id === topicId);
+            if (!topic) return;
+
+            appState.currentTopicId = topicId;
+            const styles = getSubjectStyles(topic.subjectColor);
+
+            // Populate Header
+            const badge = document.getElementById('drawerBadge');
+            badge.textContent = topic.subjectName;
+            badge.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold ${styles.badge}`;
+            
+            document.getElementById('drawerCode').textContent = topic.code;
+            document.getElementById('drawerTitle').textContent = topic.title;
+            document.getElementById('drawerModule').textContent = `${topic.subjectBoard} • ${topic.moduleCode}: ${topic.moduleTitle}`;
+
+            // Populate Spec Checklist
+            document.getElementById('drawerSpecList').innerHTML = topic.specs.map(spec => `
+                <li class="flex items-start gap-2.5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 shrink-0 ${styles.text}"></i>
+                    <span>${spec}</span>
+                </li>
+            `).join('');
+
+            // Populate Prompting Questions
+            document.getElementById('drawerPrompts').innerHTML = topic.prompts.map((prompt, idx) => `
+                <div class="p-3 rounded-xl bg-white/90 dark:bg-slateDark/80 border border-amber-200/70 dark:border-amber-800/40 text-sm text-slate-800 dark:text-slate-200 flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        ${idx + 1}
+                    </span>
+                    <p class="leading-snug">${prompt}</p>
+                </div>
+            `).join('');
+
+            // Populate Notes Scratchpad
+            const notesArea = document.getElementById('feynmanNotes');
+            notesArea.value = appState.notes[topicId] || '';
+
+            // Highlight Current Rating Button
+            updateRatingButtonsUI(appState.status[topicId] || null);
+
+            // Update Prev/Next Buttons
+            const currentIndex = ALL_TOPICS.findIndex(t => t.id === topicId);
+            document.getElementById('prevTopicBtn').disabled = currentIndex <= 0;
+            document.getElementById('prevTopicBtn').classList.toggle('opacity-40', currentIndex <= 0);
+            document.getElementById('nextTopicBtn').disabled = currentIndex >= ALL_TOPICS.length - 1;
+            document.getElementById('nextTopicBtn').classList.toggle('opacity-40', currentIndex >= ALL_TOPICS.length - 1);
+
+            // Show Backdrop & Slide Drawer In
+            const backdrop = document.getElementById('feynmanBackdrop');
+            const drawer = document.getElementById('feynmanDrawer');
+            backdrop.classList.remove('hidden');
+            setTimeout(() => {
+                backdrop.classList.remove('opacity-0');
+                drawer.classList.remove('translate-x-full');
+            }, 10);
+
+            lucide.createIcons();
+        }
+
+        function closeDrawer() {
+            const backdrop = document.getElementById('feynmanBackdrop');
+            const drawer = document.getElementById('feynmanDrawer');
+            backdrop.classList.add('opacity-0');
+            drawer.classList.add('translate-x-full');
+            setTimeout(() => {
+                backdrop.classList.add('hidden');
+            }, 250);
+            appState.currentTopicId = null;
+        }
+
+        function navigateTopic(delta) {
+            if (!appState.currentTopicId) return;
+            const idx = ALL_TOPICS.findIndex(t => t.id === appState.currentTopicId);
+            const next = ALL_TOPICS[idx + delta];
+            if (next) openDrawer(next.id);
+        }
+
+        // Auto-save Notes Listener
+        let saveTimeout;
+        document.getElementById('feynmanNotes').addEventListener('input', e => {
+            if (!appState.currentTopicId) return;
+            appState.notes[appState.currentTopicId] = e.target.value;
+            saveState();
+
+            const indicator = document.getElementById('saveIndicator');
+            indicator.classList.remove('opacity-0');
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                indicator.classList.add('opacity-0');
+            }, 1400);
+
+            // Update map card "Notes" badge subtly without full re-render lag
+            renderMap();
+        });
+
+        function insertTemplate() {
+            const notesArea = document.getElementById('feynmanNotes');
+            const template = `CORE IDEA (In 2 simple sentences):\n- \n\nHOW IT WORKS / STEP-BY-STEP:\n1. \n2. \n3. \n\nANALOGY OR REAL-WORLD EXAMPLE:\n- \n\nWHERE I GOT STUCK (Gaps to review):\n- `;
+            if (notesArea.value.trim().length > 0) {
+                notesArea.value += '\n\n' + template;
+            } else {
+                notesArea.value = template;
+            }
+            notesArea.dispatchEvent(new Event('input'));
+            notesArea.focus();
+        }
+
+        // Rating Status Updates
+        function setTopicStatus(status) {
+            if (!appState.currentTopicId) return;
+            // Toggle off if clicking same status again
+            if (appState.status[appState.currentTopicId] === status) {
+                delete appState.status[appState.currentTopicId];
+                updateRatingButtonsUI(null);
+            } else {
+                appState.status[appState.currentTopicId] = status;
+                updateRatingButtonsUI(status);
+            }
+            saveState();
+            renderProgressSummary();
+            renderMap();
+        }
+
+        function updateRatingButtonsUI(activeStatus) {
+            document.querySelectorAll('.rating-btn').forEach(btn => {
+                const st = btn.dataset.status;
+                btn.classList.remove('ring-2', 'ring-rose-500', 'bg-rose-50/60', 'dark:bg-rose-950/30', 'ring-amber-500', 'bg-amber-50/60', 'dark:bg-amber-950/30', 'ring-emerald-500', 'bg-emerald-50/60', 'dark:bg-emerald-950/30');
+                if (st === activeStatus) {
+                    if (st === 'needs-work') btn.classList.add('ring-2', 'ring-rose-500', 'bg-rose-50/60', 'dark:bg-rose-950/30');
+                    if (st === 'getting-there') btn.classList.add('ring-2', 'ring-amber-500', 'bg-amber-50/60', 'dark:bg-amber-950/30');
+                    if (st === 'mastered') btn.classList.add('ring-2', 'ring-emerald-500', 'bg-emerald-50/60', 'dark:bg-emerald-950/30');
+                }
+            });
+        }
+
+        // Modals (Feynman Guide & Data Backup)
+        function toggleGuideModal(show) {
+            const modal = document.getElementById('guideModal');
+            modal.classList.toggle('hidden', !show);
+            modal.classList.toggle('flex', show);
+        }
+
+        function toggleDataModal(show) {
+            const modal = document.getElementById('dataModal');
+            modal.classList.toggle('hidden', !show);
+            modal.classList.toggle('flex', show);
+            document.getElementById('dataFeedback').classList.add('hidden');
+            resetArmed = false;
+            document.getElementById('resetConfirmBtn').textContent = 'Reset All Progress & Notes';
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify({
+                exportedAt: new Date().toISOString(),
+                notes: appState.notes,
+                status: appState.status
+            }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `y12-feynman-revision-backup-${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showDataFeedback('Backup file downloaded!');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported.notes) appState.notes = imported.notes;
+                    if (imported.status) appState.status = imported.status;
+                    saveState();
+                    renderProgressSummary();
+                    renderMap();
+                    showDataFeedback('Progress & notes restored successfully!');
+                } catch (err) {
+                    showDataFeedback('Invalid backup file.', true);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        let resetArmed = false;
+        function handleResetClick() {
+            const btn = document.getElementById('resetConfirmBtn');
+            if (!resetArmed) {
+                resetArmed = true;
+                btn.textContent = 'Click again to permanently delete all notes & progress';
+                return;
+            }
+            appState.notes = {};
+            appState.status = {};
+            saveState();
+            renderProgressSummary();
+            renderMap();
+            resetArmed = false;
+            btn.textContent = 'Reset All Progress & Notes';
+            showDataFeedback('All data has been cleared.');
+        }
+
+        function showDataFeedback(msg, isError = false) {
+            const el = document.getElementById('dataFeedback');
+            el.textContent = msg;
+            el.className = `mt-3 text-center text-xs font-medium ${isError ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}`;
+            el.classList.remove('hidden');
+        }
+
+        // Keyboard Escape to close drawer/modals
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeDrawer();
+                toggleGuideModal(false);
+                toggleDataModal(false);
+            }
+        });
+
+        // Initial Boot
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderProgressSummary();
+            renderMap();
+        });
+    </script>
+</body>
+</html>
 
     
